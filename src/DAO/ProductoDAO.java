@@ -50,7 +50,7 @@ public class ProductoDAO {
                 // Insertamos en la tabla inventario automáticamente
                 ps = con.prepareStatement(sqlInv);
                 ps.setInt(1, idRecienCreado);
-                ps.setInt(2, 0); // Empieza en 0 o puedes usar p.getCantidad()
+                ps.setInt(2, p.getStock()); // Empieza en 0 o puedes usar p.getCantidad()
                 //ps.setInt(3, 5);  Un stock mínimo estándar
                 ps.executeUpdate();
             }

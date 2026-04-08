@@ -74,17 +74,17 @@ public class InventarioDAO {
     public List<Object[]> listarInventarioCompleto() {
         List<Object[]> lista = new ArrayList<>();
         // Esta consulta une el nombre del producto con sus datos de inventario
-        String sql = "SELECT p.nombre, i.cantidad_actual "
+        String sql = "SELECT p.nombre, i.cantidad_actual, i.ultima_actualizacion "
                 + "FROM inventario i JOIN producto p ON i.id_producto = p.id_producto";
         try {
             con = conectar.getConnection();
             ps = con.prepareStatement(sql);
             rs = ps.executeQuery();
             while (rs.next()) {
-                Object[] fila = new Object[2];
+                Object[] fila = new Object[3];
                 fila[0] = rs.getString("nombre");
                 fila[1] = rs.getInt("cantidad_actual");
-                
+                fila[2] = rs.getTimestamp("ultima_actualizacion");
                 lista.add(fila);
             }
             rs.close();
