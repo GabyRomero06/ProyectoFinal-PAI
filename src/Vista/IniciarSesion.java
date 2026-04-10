@@ -114,8 +114,10 @@ public class IniciarSesion extends javax.swing.JFrame {
         if (us.getNombre_usuario() != null) {
             JOptionPane.showMessageDialog(this, "Bienvenido " + us.getNombre_usuario());
             
+            String userIngresado = txtUsuario.getText();
+            String funcion= dao.obtenerRol(nombre);
             // 4. Abrir el Menú Principal y cerrar el Login
-            MenuP menu = new MenuP();
+            MenuP menu = new MenuP(userIngresado, funcion);
             menu.setVisible(true);
             this.dispose(); // Cierra la ventana actual
         } else {

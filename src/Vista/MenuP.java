@@ -5,6 +5,7 @@
 package Vista;
 
 import DAO.ProductoDAO;
+import DAO.UsuarioDAO;
 import Modelo.Cliente;
 import dao.ClientesDAO;
 import javax.swing.JOptionPane;
@@ -14,66 +15,77 @@ import dao.InventarioDAO;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
 
-
 /**
  *
  * @author gabri
  */
 public class MenuP extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MenuP.class.getName());
+
+    String usuarioLogueado;
+    String funcionUsuario;
 
     /**
      * Creates new form MenuP
      */
-    public MenuP() {
+    public MenuP(String nombreUsuario, String funcion) {
         initComponents();
+        this.setLocationRelativeTo(null);
+
+        this.usuarioLogueado = nombreUsuario;
+        this.funcionUsuario = funcion;
+        lblUsuarioActivo.setText("Usuario Activo: " + usuarioLogueado);
+
+        bloquearPestañas();
+
+        mostrarUsuariosEnTabla();
         listarClientes();
         listarProductos();
         llenarComboProductos();
         listarInventario();
     }
-    
-    void limpiarProd(){
+
+    void limpiarProd() {
         txtNombreProd.setText("");
         txtPrecioProd.setText("");
         txtCategoriaProd.setText("");
         txtStock.setText("");
     }
-    
-    void limpiar(){
+
+    void limpiar() {
         txtNombre.setText("");
         txtCorreo.setText("");
-        txtTelefono.setText("");    
+        txtTelefono.setText("");
     }
-    
+
     public void llenarComboProductos() {
-    ProductoDAO dao = new ProductoDAO();
-    List<Producto> lista = dao.listar();
-    cbxProductos.removeAllItems(); // Limpiamos para no repetir
-    for (int i = 0; i < lista.size(); i++) {
-        cbxProductos.addItem(lista.get(i).getNombre());
+        ProductoDAO dao = new ProductoDAO();
+        List<Producto> lista = dao.listar();
+        cbxProductos.removeAllItems(); // Limpiamos para no repetir
+        for (int i = 0; i < lista.size(); i++) {
+            cbxProductos.addItem(lista.get(i).getNombre());
+        }
     }
-}
-    
+
     public void listarProductos() {
-    ProductoDAO dao = new ProductoDAO();
-    List<Producto> lista = dao.listar();
-    DefaultTableModel modelo = (DefaultTableModel) tablaProductos.getModel();
-    modelo.setRowCount(0);
-    
-    Object[] fila = new Object[5]; // ID, Nombre, Precio, Categoría
-    for (int i = 0; i < lista.size(); i++) {
-        fila[0] = lista.get(i).getId_producto();
-        fila[1] = lista.get(i).getNombre();
-        fila[2] = lista.get(i).getPrecio();
-        fila[3] = lista.get(i).getCategoria();
-        fila [4] = lista.get(i).getStock();
-        modelo.addRow(fila);
+        ProductoDAO dao = new ProductoDAO();
+        List<Producto> lista = dao.listar();
+        DefaultTableModel modelo = (DefaultTableModel) tablaProductos.getModel();
+        modelo.setRowCount(0);
+
+        Object[] fila = new Object[5]; // ID, Nombre, Precio, Categoría
+        for (int i = 0; i < lista.size(); i++) {
+            fila[0] = lista.get(i).getId_producto();
+            fila[1] = lista.get(i).getNombre();
+            fila[2] = lista.get(i).getPrecio();
+            fila[3] = lista.get(i).getCategoria();
+            fila[4] = lista.get(i).getStock();
+            modelo.addRow(fila);
+        }
+        tablaProductos.setModel(modelo);
     }
-    tablaProductos.setModel(modelo);
-}
-    
+
     public void listarInventario() {
         // Usamos el InventarioDao que creamos
         InventarioDAO invDao = new InventarioDAO();
@@ -84,30 +96,31 @@ public class MenuP extends javax.swing.JFrame {
             modeloInv.addRow(fila);
         }
     }
-    
+
     public void listarClientes() {
-    ClientesDAO dao = new ClientesDAO();
-    List<Cliente> lista = dao.listar();
-    
-    // Obtenemos el modelo de la tabla que diseñaste
-    DefaultTableModel modeloTabla = (DefaultTableModel) tablaClientes.getModel();
-    
-    // Limpiamos la tabla por si ya tenía datos viejos
-    modeloTabla.setRowCount(0);
-    
-    // Creamos un array de objetos para cada fila (basado en tus 5 campos)
-    Object[] fila = new Object[4]; 
-    for (int i = 0; i < lista.size(); i++) {
-        fila[0] = lista.get(i).getId_cliente();
-        fila[1] = lista.get(i).getNombre();
-        fila[2] = lista.get(i).getTelefono();
-        fila[3] = lista.get(i).getCorreo();
-        
-        modeloTabla.addRow(fila);
+        ClientesDAO dao = new ClientesDAO();
+        List<Cliente> lista = dao.listar();
+
+        // Obtenemos el modelo de la tabla que diseñaste
+        DefaultTableModel modeloTabla = (DefaultTableModel) tablaClientes.getModel();
+
+        // Limpiamos la tabla por si ya tenía datos viejos
+        modeloTabla.setRowCount(0);
+
+        // Creamos un array de objetos para cada fila (basado en tus 5 campos)
+        Object[] fila = new Object[4];
+        for (int i = 0; i < lista.size(); i++) {
+            fila[0] = lista.get(i).getId_cliente();
+            fila[1] = lista.get(i).getNombre();
+            fila[2] = lista.get(i).getTelefono();
+            fila[3] = lista.get(i).getCorreo();
+
+            modeloTabla.addRow(fila);
+        }
+        // Asignamos el modelo actualizado a la tabla
+        tablaClientes.setModel(modeloTabla);
     }
-    // Asignamos el modelo actualizado a la tabla
-    tablaClientes.setModel(modeloTabla);
-}
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -147,13 +160,14 @@ public class MenuP extends javax.swing.JFrame {
         jLabel12 = new javax.swing.JLabel();
         jLabel13 = new javax.swing.JLabel();
         jLabel14 = new javax.swing.JLabel();
-        txtContraseña = new javax.swing.JTextField();
         txtUsuario = new javax.swing.JTextField();
         jScrollPane4 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        tablaUsuario = new javax.swing.JTable();
+        btnAgregar = new javax.swing.JButton();
+        btnModificarUsuario = new javax.swing.JButton();
+        cbxFuncion = new javax.swing.JComboBox<>();
+        txtContrasena = new javax.swing.JPasswordField();
+        btnEliminarUsuarios = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tablaClientes = new javax.swing.JTable();
@@ -167,8 +181,9 @@ public class MenuP extends javax.swing.JFrame {
         btnEliminar = new javax.swing.JButton();
         btnLimpiar = new javax.swing.JButton();
         btnActualizar = new javax.swing.JButton();
-        btnSalir = new javax.swing.JButton();
+        lblUsuarioActivo = new javax.swing.JLabel();
         jLabel17 = new javax.swing.JLabel();
+        btnSalir = new javax.swing.JButton();
         jLabel16 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -356,26 +371,22 @@ public class MenuP extends javax.swing.JFrame {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
                 .addGap(19, 19, 19)
                 .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 478, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 38, Short.MAX_VALUE)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGap(77, 77, 77)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel10)
-                            .addComponent(txtCantidadNueva, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addContainerGap())
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 38, Short.MAX_VALUE)
+                        .addComponent(btnActualzarCantidad)
+                        .addGap(145, 145, 145))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel9)
-                                    .addComponent(txtCantidadActual, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(cbxProductos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jLabel7))
-                                .addGap(212, 212, 212))
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                                .addComponent(btnActualzarCantidad)
-                                .addGap(145, 145, 145))))))
+                            .addComponent(jLabel9)
+                            .addComponent(txtCantidadActual, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(cbxProductos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel7)
+                            .addComponent(jLabel10))
+                        .addGap(212, 212, 212))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addComponent(txtCantidadNueva, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addContainerGap())))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -394,9 +405,9 @@ public class MenuP extends javax.swing.JFrame {
                 .addComponent(txtCantidadActual, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jLabel10)
-                .addGap(27, 27, 27)
+                .addGap(18, 18, 18)
                 .addComponent(txtCantidadNueva, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(54, 54, 54)
+                .addGap(63, 63, 63)
                 .addComponent(btnActualzarCantidad)
                 .addGap(90, 90, 90))
         );
@@ -414,56 +425,69 @@ public class MenuP extends javax.swing.JFrame {
         jLabel14.setFont(new java.awt.Font("SansSerif", 0, 14)); // NOI18N
         jLabel14.setText("Funcion");
 
-        txtContraseña.addActionListener(this::txtContraseñaActionPerformed);
-
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tablaUsuario.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
             },
             new String [] {
-                "Id", "Nombre Completo", "Usuario", "Funcion"
+                "Usuario", "Contraseña", "Funcion"
             }
         ));
-        jScrollPane4.setViewportView(jTable1);
+        tablaUsuario.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tablaUsuarioMouseClicked(evt);
+            }
+        });
+        jScrollPane4.setViewportView(tablaUsuario);
 
-        jButton1.setBackground(new java.awt.Color(29, 92, 170));
-        jButton1.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setText("Agregar");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
+        btnAgregar.setBackground(new java.awt.Color(29, 92, 170));
+        btnAgregar.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
+        btnAgregar.setForeground(new java.awt.Color(255, 255, 255));
+        btnAgregar.setText("Agregar");
+        btnAgregar.addActionListener(this::btnAgregarActionPerformed);
 
-        jButton2.setBackground(new java.awt.Color(29, 92, 170));
-        jButton2.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setText("Modificar");
+        btnModificarUsuario.setBackground(new java.awt.Color(29, 92, 170));
+        btnModificarUsuario.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
+        btnModificarUsuario.setForeground(new java.awt.Color(255, 255, 255));
+        btnModificarUsuario.setText("Modificar");
+        btnModificarUsuario.addActionListener(this::btnModificarUsuarioActionPerformed);
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cbxFuncion.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Administrador", "Vendedor" }));
+
+        btnEliminarUsuarios.setBackground(new java.awt.Color(29, 92, 170));
+        btnEliminarUsuarios.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
+        btnEliminarUsuarios.setForeground(new java.awt.Color(255, 255, 255));
+        btnEliminarUsuarios.setText("Eliminar");
+        btnEliminarUsuarios.addActionListener(this::btnEliminarUsuariosActionPerformed);
 
         javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
         jPanel4.setLayout(jPanel4Layout);
         jPanel4Layout.setHorizontalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel4Layout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 479, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(91, 91, 91)
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(txtUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel13)
-                    .addComponent(jLabel12)
-                    .addComponent(txtContraseña, javax.swing.GroupLayout.PREFERRED_SIZE, 144, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel14)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addGap(20, 20, 20)
+                        .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 479, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(91, 91, 91)
+                        .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel13)
+                            .addComponent(jLabel12)
+                            .addComponent(jLabel14)
+                            .addComponent(txtContrasena, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                .addComponent(btnEliminarUsuarios)
+                                .addComponent(cbxFuncion, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addGap(213, 213, 213)
+                        .addComponent(btnAgregar)
+                        .addGap(137, 137, 137)
+                        .addComponent(btnModificarUsuario)))
                 .addContainerGap(94, Short.MAX_VALUE))
-            .addGroup(jPanel4Layout.createSequentialGroup()
-                .addGap(213, 213, 213)
-                .addComponent(jButton1)
-                .addGap(137, 137, 137)
-                .addComponent(jButton2)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -480,15 +504,16 @@ public class MenuP extends javax.swing.JFrame {
                         .addGap(35, 35, 35)
                         .addComponent(jLabel12)
                         .addGap(18, 18, 18)
-                        .addComponent(txtContraseña, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtContrasena, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(32, 32, 32)
                         .addComponent(jLabel14)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(cbxFuncion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(48, 48, 48)
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton1)
-                    .addComponent(jButton2))
+                    .addComponent(btnAgregar)
+                    .addComponent(btnModificarUsuario)
+                    .addComponent(btnEliminarUsuarios))
                 .addContainerGap(64, Short.MAX_VALUE))
         );
 
@@ -547,30 +572,12 @@ public class MenuP extends javax.swing.JFrame {
         btnActualizar.setText("Actualizar");
         btnActualizar.addActionListener(this::btnActualizarActionPerformed);
 
-        btnSalir.setBackground(new java.awt.Color(29, 92, 170));
-        btnSalir.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
-        btnSalir.setForeground(new java.awt.Color(255, 255, 255));
-        btnSalir.setText("Salir");
-        btnSalir.addActionListener(this::btnSalirActionPerformed);
-
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(328, 328, 328)
-                        .addComponent(btnActualizar)
-                        .addGap(116, 116, 116)
-                        .addComponent(btnSalir))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(246, 246, 246)
-                        .addComponent(btnGuardar)
-                        .addGap(102, 102, 102)
-                        .addComponent(btnEliminar)
-                        .addGap(106, 106, 106)
-                        .addComponent(btnLimpiar))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(29, 29, 29)
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 495, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -581,7 +588,17 @@ public class MenuP extends javax.swing.JFrame {
                             .addComponent(jLabel2)
                             .addComponent(txtCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, 244, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel3)
-                            .addComponent(txtTelefono))))
+                            .addComponent(txtTelefono)))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(246, 246, 246)
+                        .addComponent(btnGuardar)
+                        .addGap(102, 102, 102)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(btnActualizar)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(btnEliminar)
+                                .addGap(106, 106, 106)
+                                .addComponent(btnLimpiar)))))
                 .addContainerGap(54, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
@@ -611,19 +628,28 @@ public class MenuP extends javax.swing.JFrame {
                         .addComponent(btnEliminar)
                         .addComponent(btnLimpiar))
                     .addComponent(btnGuardar))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnActualizar)
-                    .addComponent(btnSalir))
-                .addGap(20, 20, 20))
+                .addGap(18, 18, 18)
+                .addComponent(btnActualizar)
+                .addContainerGap(23, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Clientes", jPanel1);
 
         getContentPane().add(jTabbedPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 100, 860, 530));
 
+        lblUsuarioActivo.setFont(new java.awt.Font("SansSerif", 0, 14)); // NOI18N
+        lblUsuarioActivo.setText("Usuario Activo");
+        getContentPane().add(lblUsuarioActivo, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 650, -1, -1));
+
         jLabel17.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Vista/logo 3.png"))); // NOI18N
         getContentPane().add(jLabel17, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 10, 300, 100));
+
+        btnSalir.setBackground(new java.awt.Color(29, 92, 170));
+        btnSalir.setFont(new java.awt.Font("SansSerif", 1, 14)); // NOI18N
+        btnSalir.setForeground(new java.awt.Color(255, 255, 255));
+        btnSalir.setText("Cerrar Sesion");
+        btnSalir.addActionListener(this::btnSalirActionPerformed);
+        getContentPane().add(btnSalir, new org.netbeans.lib.awtextra.AbsoluteConstraints(1020, 650, -1, -1));
 
         jLabel16.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Vista/fondo tabla.jpg"))); // NOI18N
         getContentPane().add(jLabel16, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, -70, 1410, 940));
@@ -631,105 +657,149 @@ public class MenuP extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    public void mostrarUsuariosEnTabla() {
+        UsuarioDAO dao = new UsuarioDAO();
+        List<Object[]> lista = dao.listarUsuario();
+        DefaultTableModel modelo = (DefaultTableModel) tablaUsuario.getModel();
+
+        modelo.setRowCount(0); // Limpia la tabla antes de cargarla
+
+        for (Object[] fila : lista) {
+            modelo.addRow(fila);
+        }
+    }
+
+    public void limpiarCamposUsuarios() {
+        txtUsuario.setText("");
+        txtContrasena.setText("");
+        cbxFuncion.setSelectedIndex(0); // Regresa al primer rol de la lista
+        txtUsuario.requestFocus();  // Pone el cursor listo para escribir de nuevo
+    }
+
+    private void bloquearPestañas() {
+        // Si el rol NO es Administrador (usamos ! para negar)
+        if (!funcionUsuario.equalsIgnoreCase("Administrador")) {
+            // El número 2 corresponde a la posición de la pestaña "Usuarios"
+            jTabbedPane1.setEnabledAt(2, false);
+
+            // Opcional: puedes mandar un mensaje al log o consola
+            System.out.println("Acceso restringido a Usuarios para el rol: " + funcionUsuario);
+        }
+    }
+
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
         // TODO add your handling code here:
         Cliente cl = new Cliente();
-    ClientesDAO dao = new ClientesDAO();
+        ClientesDAO dao = new ClientesDAO();
 
 // 1. Validar que los campos no estén vacíos
-if (!txtNombre.getText().isEmpty()) {
-    
-    // 2. Llenar el objeto Cliente con lo que escribió el usuario
-    cl.setNombre(txtNombre.getText());
-    cl.setCorreo(txtCorreo.getText());
-    cl.setTelefono(txtTelefono.getText());
+        if (!txtNombre.getText().isEmpty()) {
 
-    // 3. Llamar al DAO para guardar en MySQL
-    if (dao.agregar(cl) == 1) {
-        JOptionPane.showMessageDialog(this, "Cliente guardado con éxito");
-         listarClientes();
-         limpiar();
-        // Aquí podrías llamar a un método para limpiar los campos
-        
-    } else {
-        JOptionPane.showMessageDialog(this, "Error al guardar cliente");
-    }
-} else {
-    JOptionPane.showMessageDialog(this, "La identidad y el nombre son obligatorios");
-}
+            // 2. Llenar el objeto Cliente con lo que escribió el usuario
+            cl.setNombre(txtNombre.getText());
+            cl.setCorreo(txtCorreo.getText());
+            cl.setTelefono(txtTelefono.getText());
+
+            // 3. Llamar al DAO para guardar en MySQL
+            if (dao.agregar(cl) == 1) {
+                JOptionPane.showMessageDialog(this, "Cliente guardado con éxito");
+                listarClientes();
+                limpiar();
+                // Aquí podrías llamar a un método para limpiar los campos
+
+            } else {
+                JOptionPane.showMessageDialog(this, "Error al guardar cliente");
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, "La identidad y el nombre son obligatorios");
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
         // TODO add your handling code here:
         int fila = tablaClientes.getSelectedRow();
 
-    // 2. Verificar si el usuario seleccionó algo
-    if (fila == -1) {
-        JOptionPane.showMessageDialog(this, "Debe seleccionar una fila de la tabla");
-    } else {
-        // 3. Confirmar la eliminación
-        int respuesta = JOptionPane.showConfirmDialog(this, "¿Está seguro de eliminar este cliente?", "Confirmar", JOptionPane.YES_NO_OPTION);
-        
-        if (respuesta == JOptionPane.YES_OPTION) {
-            // 4. Obtener el ID de la primera columna (columna 0)
-            int id = Integer.parseInt(tablaClientes.getValueAt(fila, 0).toString());
-            
-            // 5. Llamar al DAO para borrar
-            ClientesDAO dao = new ClientesDAO();
-            dao.eliminar(id);
-            
-            // 6. Actualizar la tabla y limpiar campos
-            listarClientes();
-            JOptionPane.showMessageDialog(this, "Cliente eliminado correctamente");
+        // 2. Verificar si el usuario seleccionó algo
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Debe seleccionar una fila de la tabla");
+        } else {
+            // 3. Confirmar la eliminación
+            int respuesta = JOptionPane.showConfirmDialog(this, "¿Está seguro de eliminar este cliente?", "Confirmar", JOptionPane.YES_NO_OPTION);
+
+            if (respuesta == JOptionPane.YES_OPTION) {
+                // 4. Obtener el ID de la primera columna (columna 0)
+                int id = Integer.parseInt(tablaClientes.getValueAt(fila, 0).toString());
+
+                // 5. Llamar al DAO para borrar
+                ClientesDAO dao = new ClientesDAO();
+                dao.eliminar(id);
+
+                // 6. Actualizar la tabla y limpiar campos
+                listarClientes();
+                JOptionPane.showMessageDialog(this, "Cliente eliminado correctamente");
+            }
         }
-    }
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void tablaClientesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tablaClientesMouseClicked
         // TODO add your handling code here:
-      int fila = tablaClientes.getSelectedRow();
-    if (fila != -1) {
-        // El ID no suele editarse, pero puedes mostrarlo en un label o campo bloqueado
-        
-        txtNombre.setText(tablaClientes.getValueAt(fila, 1).toString());
-         txtCorreo.setText(tablaClientes.getValueAt(fila, 2).toString());
-        txtTelefono.setText(tablaClientes.getValueAt(fila, 3).toString());
-       
-    }
+        int fila = tablaClientes.getSelectedRow();
+        if (fila != -1) {
+            // El ID no suele editarse, pero puedes mostrarlo en un label o campo bloqueado
+
+            txtNombre.setText(tablaClientes.getValueAt(fila, 1).toString());
+            txtCorreo.setText(tablaClientes.getValueAt(fila, 2).toString());
+            txtTelefono.setText(tablaClientes.getValueAt(fila, 3).toString());
+
+        }
     }//GEN-LAST:event_tablaClientesMouseClicked
 
     private void btnSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalirActionPerformed
         // TODO add your handling code here:
-        this.dispose();
+        int respuesta = JOptionPane.showConfirmDialog(null,
+                "¿Está seguro de que desea cerrar sesión?",
+                "Cerrar Sesión",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE);
+
+        if (respuesta == JOptionPane.YES_OPTION) {
+            // 2. Crear una instancia de tu ventana de Login
+            // Reemplaza 'LoginV' por el nombre exacto de tu clase de Login
+            IniciarSesion ventanaLogin = new IniciarSesion();
+
+            // 3. Hacer visible el Login
+            ventanaLogin.setVisible(true);
+
+            // 4. Cerrar (destruir) la ventana actual del Menú Principal
+            this.dispose();
+        }
     }//GEN-LAST:event_btnSalirActionPerformed
 
+    int idUsuarioSeleccionado;
     private void btnActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarActionPerformed
         // TODO add your handling code here:
         int fila = tablaClientes.getSelectedRow();
 
         if (fila == -1) {
             JOptionPane.showMessageDialog(this, "Debe seleccionar un cliente de la tabla para actualizar");
-            
+
         } else {
             Cliente cl = new Cliente();
             ClientesDAO dao = new ClientesDAO();
 
             // 1. Capturamos el ID de la fila seleccionada (columna 0)
             int id = Integer.parseInt(tablaClientes.getValueAt(fila, 0).toString());
-            
 
             // 2. Llenamos el objeto con los datos de los JTextFields
             cl.setId_cliente(id);
             cl.setNombre(txtNombre.getText());
             cl.setCorreo(txtCorreo.getText());
             cl.setTelefono(txtTelefono.getText());
-            
-            
 
             // 3. Ejecutamos la actualización
             if (dao.actualizar(cl)) {
                 JOptionPane.showMessageDialog(this, "Cliente actualizado con éxito");
-                
+
                 listarClientes(); // Para que los cambios se vean en la tabla
                 limpiar();  // (Opcional) Para vaciar los textos
             } else {
@@ -756,13 +826,13 @@ if (!txtNombre.getText().isEmpty()) {
         if (!txtNombreProd.getText().isEmpty() && !txtPrecioProd.getText().isEmpty()) {
             try {
                 p.setNombre(txtNombreProd.getText());
-                p.setPrecio((int) Double.parseDouble(txtPrecioProd.getText())); 
-                p.setCategoria(txtCategoriaProd.getText());  
+                p.setPrecio((int) Double.parseDouble(txtPrecioProd.getText()));
+                p.setCategoria(txtCategoriaProd.getText());
                 p.setStock(Integer.parseInt(txtStock.getText()));
 
-                if (dao.agregar(p)==1) {
+                if (dao.agregar(p) == 1) {
                     JOptionPane.showMessageDialog(this, "Producto registrado con éxito");
-                    listarProductos(); 
+                    listarProductos();
                     listarInventario();// Refresca la tabla
                     limpiar();
                 } else {
@@ -779,55 +849,55 @@ if (!txtNombre.getText().isEmpty()) {
     private void tablaProductosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tablaProductosMouseClicked
         // TODO add your handling code here:
         int fila = tablaProductos.getSelectedRow();
-if (fila != -1) {
-    txtNombreProd.setText(tablaProductos.getValueAt(fila, 1).toString());
-    txtPrecioProd.setText(tablaProductos.getValueAt(fila, 2).toString());
-    txtCategoriaProd.setText(tablaProductos.getValueAt(fila, 3).toString());
-    txtStock.setText(tablaProductos.getValueAt(fila, 4).toString());
-}
+        if (fila != -1) {
+            txtNombreProd.setText(tablaProductos.getValueAt(fila, 1).toString());
+            txtPrecioProd.setText(tablaProductos.getValueAt(fila, 2).toString());
+            txtCategoriaProd.setText(tablaProductos.getValueAt(fila, 3).toString());
+            txtStock.setText(tablaProductos.getValueAt(fila, 4).toString());
+        }
     }//GEN-LAST:event_tablaProductosMouseClicked
 
     private void btnEliminarPActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarPActionPerformed
         // TODO add your handling code here:
         int fila = tablaProductos.getSelectedRow();
-    if (fila == -1) {
-        JOptionPane.showMessageDialog(this, "Debe seleccionar un producto");
-    } else {
-        int confirm = JOptionPane.showConfirmDialog(this, "¿Seguro de eliminar este producto?", "Confirmar", JOptionPane.YES_NO_OPTION);
-        if (confirm == JOptionPane.YES_OPTION) {
-            int id = Integer.parseInt(tablaProductos.getValueAt(fila, 0).toString());
-            ProductoDAO dao = new ProductoDAO();
-            if (dao.eliminar(id)) {
-                JOptionPane.showMessageDialog(this, "Producto eliminado");
-                listarProductos();
-                limpiarProd();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Debe seleccionar un producto");
+        } else {
+            int confirm = JOptionPane.showConfirmDialog(this, "¿Seguro de eliminar este producto?", "Confirmar", JOptionPane.YES_NO_OPTION);
+            if (confirm == JOptionPane.YES_OPTION) {
+                int id = Integer.parseInt(tablaProductos.getValueAt(fila, 0).toString());
+                ProductoDAO dao = new ProductoDAO();
+                if (dao.eliminar(id)) {
+                    JOptionPane.showMessageDialog(this, "Producto eliminado");
+                    listarProductos();
+                    limpiarProd();
+                }
             }
         }
-    }
     }//GEN-LAST:event_btnEliminarPActionPerformed
 
     private void btnActualizarPActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarPActionPerformed
         // TODO add your handling code here:
         int fila = tablaProductos.getSelectedRow();
-    if (fila == -1) {
-        JOptionPane.showMessageDialog(this, "Seleccione un producto de la tabla");
-    } else {
-        Producto p = new Producto();
-        ProductoDAO dao = new ProductoDAO();
-        
-        int id = Integer.parseInt(tablaProductos.getValueAt(fila, 0).toString());
-        p.setId_producto(id);
-        p.setNombre(txtNombreProd.getText());
-       p.setPrecio(Double.parseDouble(txtPrecioProd.getText())); 
-        p.setCategoria(txtCategoriaProd.getText());
-        p.setStock(Integer.parseInt(txtStock.getText()));
-        
-        if (dao.actualizar(p)) {
-            JOptionPane.showMessageDialog(this, "Producto actualizado correctamente");
-            listarProductos();
-            limpiarProd();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione un producto de la tabla");
+        } else {
+            Producto p = new Producto();
+            ProductoDAO dao = new ProductoDAO();
+
+            int id = Integer.parseInt(tablaProductos.getValueAt(fila, 0).toString());
+            p.setId_producto(id);
+            p.setNombre(txtNombreProd.getText());
+            p.setPrecio(Double.parseDouble(txtPrecioProd.getText()));
+            p.setCategoria(txtCategoriaProd.getText());
+            p.setStock(Integer.parseInt(txtStock.getText()));
+
+            if (dao.actualizar(p)) {
+                JOptionPane.showMessageDialog(this, "Producto actualizado correctamente");
+                listarProductos();
+                limpiarProd();
+            }
         }
-    }
     }//GEN-LAST:event_btnActualizarPActionPerformed
 
     private void btnActualzarCantidadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualzarCantidadActionPerformed
@@ -858,7 +928,7 @@ if (fila != -1) {
             int idEncontrado = 0;
             for (Modelo.Producto item : lista) {
                 if (item.getNombre().equals(nombreProd)) {
-                    idEncontrado = item.getId_producto(); 
+                    idEncontrado = item.getId_producto();
                     break;
                 }
             }
@@ -866,7 +936,10 @@ if (fila != -1) {
             // 6. Guardar en la base de datos
             if (invDao.actualizarStock(stockFinal, idEncontrado)) {
                 JOptionPane.showMessageDialog(null, "¡Stock actualizado!\nTotal en bodega: " + stockFinal);
-
+                
+                limpiarTablaInventario(); // 1. Borra lo viejo de la tabla visual
+                listarInventario();
+                
                 // Actualizar cuadros de texto
                 txtCantidadActual.setText(String.valueOf(stockFinal));
                 txtCantidadNueva.setText("");
@@ -885,7 +958,7 @@ if (fila != -1) {
 
                 // Si el combo está vacío por alguna razón, no hagas nada
                 if (nombreProd.equals("Seleccionar") || nombreProd.isEmpty()) {
-                    JOptionPane.showMessageDialog(null,"El error esta aqui");
+                    JOptionPane.showMessageDialog(null, "El error esta aqui");
                     return;
                 }
 
@@ -900,13 +973,86 @@ if (fila != -1) {
         }
     }//GEN-LAST:event_cbxProductosItemStateChanged
 
-    private void txtContraseñaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtContraseñaActionPerformed
+    private void btnAgregarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_txtContraseñaActionPerformed
+        String user = txtUsuario.getText();
+        String contrasena = String.valueOf(txtContrasena.getPassword()); // Para JPasswordField
+        String funcion = cbxFuncion.getSelectedItem().toString();
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // 2. Validación básica: que no estén vacíos
+        if (user.isEmpty() || contrasena.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Por favor rellene todos los campos");
+        } else {
+            UsuarioDAO dao = new UsuarioDAO();
+
+            // 3. Llamamos al método y verificamos el éxito
+            if (dao.agregarUsuario(user, contrasena, funcion)) {
+                JOptionPane.showMessageDialog(null, "¡Usuario creado exitosamente!");
+                limpiarCamposUsuarios(); // Crea un método para vaciar los cuadros de texto
+                listarUsuarios();        // Refresca la tabla que tienes a la derecha
+            } else {
+                JOptionPane.showMessageDialog(null, "Error: El nombre de usuario ya existe");
+            }
+        }
+    }//GEN-LAST:event_btnAgregarActionPerformed
+
+    private void btnEliminarUsuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarUsuariosActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
+        if (idUsuarioSeleccionado == 0) {
+            JOptionPane.showMessageDialog(null, "Seleccione un usuario de la tabla para eliminar");
+        } else {
+            // 2. Preguntar antes de borrar (Buena práctica)
+            int respuesta = JOptionPane.showConfirmDialog(null, "¿Está seguro de eliminar a este usuario?",
+                    "Confirmar Eliminación", JOptionPane.YES_NO_OPTION);
+
+            if (respuesta == JOptionPane.YES_OPTION) {
+                UsuarioDAO dao = new UsuarioDAO();
+
+                // 3. Llamamos al método pasándole solo el ID
+                if (dao.eliminarUsuario(idUsuarioSeleccionado)) {
+                    JOptionPane.showMessageDialog(null, "Usuario eliminado correctamente");
+
+                    mostrarUsuariosEnTabla(); // Refresca tu JTable
+                    limpiarCamposUsuarios();  // Borra los textos
+                    idUsuarioSeleccionado = 0; // Reiniciamos la variable por seguridad
+                } else {
+                    JOptionPane.showMessageDialog(null, "Error al eliminar el usuario");
+                }
+            }
+        }
+    }//GEN-LAST:event_btnEliminarUsuariosActionPerformed
+
+    private void tablaUsuarioMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tablaUsuarioMouseClicked
+        // TODO add your handling code here:
+        int fila = tablaUsuario.getSelectedRow();
+        // Guardamos el ID de la columna 0 en nuestra variable
+        idUsuarioSeleccionado = Integer.parseInt(tablaUsuario.getValueAt(fila, 0).toString());
+
+        // Llenamos los textos con las otras columnas
+        txtUsuario.setText(tablaUsuario.getValueAt(fila, 1).toString());
+        cbxFuncion.setSelectedItem(tablaUsuario.getValueAt(fila, 2).toString());
+    }//GEN-LAST:event_tablaUsuarioMouseClicked
+
+    private void btnModificarUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarUsuarioActionPerformed
+        // TODO add your handling code here:
+        if (txtUsuario.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Seleccione un usuario de la tabla");
+        } else {
+            String user = txtUsuario.getText();
+            String pass;
+            pass = String.valueOf(txtContrasena.getPassword());
+            String rol = cbxFuncion.getSelectedItem().toString();
+
+            UsuarioDAO dao = new UsuarioDAO();
+            if (dao.modificarUsuario(idUsuarioSeleccionado, user, pass, rol)) {
+                JOptionPane.showMessageDialog(null, "Usuario actualizado correctamente");
+                mostrarUsuariosEnTabla(); // Refresca la tabla
+                limpiarCamposUsuarios();  // Limpia los textos
+            } else {
+                JOptionPane.showMessageDialog(null, "Error al modificar");
+            }
+        }
+    }//GEN-LAST:event_btnModificarUsuarioActionPerformed
 
     /**
      * @param args the command line arguments
@@ -930,24 +1076,31 @@ if (fila != -1) {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new MenuP().setVisible(true));
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                // Agregamos dos textos de prueba entre comillas
+                // Esto solo sirve para que el error desaparezca y puedas darle "Run"
+                new MenuP("Usuario", "Funcion").setVisible(true);
+            }
+        });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnActualizar;
     private javax.swing.JButton btnActualizarP;
     private javax.swing.JButton btnActualzarCantidad;
+    private javax.swing.JButton btnAgregar;
     private javax.swing.JButton btnEliminar;
     private javax.swing.JButton btnEliminarP;
+    private javax.swing.JButton btnEliminarUsuarios;
     private javax.swing.JButton btnGuardar;
     private javax.swing.JButton btnGuardarP;
     private javax.swing.JButton btnLimpiar;
     private javax.swing.JButton btnLimpiarP;
+    private javax.swing.JButton btnModificarUsuario;
     private javax.swing.JButton btnSalir;
+    private javax.swing.JComboBox<String> cbxFuncion;
     private javax.swing.JComboBox<String> cbxProductos;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel12;
@@ -972,14 +1125,15 @@ if (fila != -1) {
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JTabbedPane jTabbedPane1;
-    private javax.swing.JTable jTable1;
+    private javax.swing.JLabel lblUsuarioActivo;
     private javax.swing.JTable tablaClientes;
     private javax.swing.JTable tablaInventario;
     private javax.swing.JTable tablaProductos;
+    private javax.swing.JTable tablaUsuario;
     private javax.swing.JTextField txtCantidadActual;
     private javax.swing.JTextField txtCantidadNueva;
     private javax.swing.JTextField txtCategoriaProd;
-    private javax.swing.JTextField txtContraseña;
+    private javax.swing.JPasswordField txtContrasena;
     private javax.swing.JTextField txtCorreo;
     private javax.swing.JTextField txtNombre;
     private javax.swing.JTextField txtNombreProd;
@@ -989,5 +1143,12 @@ if (fila != -1) {
     private javax.swing.JTextField txtUsuario;
     // End of variables declaration//GEN-END:variables
 
-   
+    private void listarUsuarios() {
+    }
+
+    private void limpiarTablaInventario() {
+        DefaultTableModel modelo = (DefaultTableModel) tablaInventario.getModel();
+    modelo.setRowCount(0);
+    }
+
 }
